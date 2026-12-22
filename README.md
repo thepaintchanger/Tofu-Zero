@@ -70,97 +70,94 @@ Solder the rotary encoder - it only fits one way, making installation straightfo
 
 ## Firmware
 
-We use QMK firmware with VIAL integration. You're free to modify the code or create your own implementation.
+The firmware is based on QMK with VIAL, so you can change every key without programming.
 
-### Quick Setup (Pre-Assembled Units)
+![Screens of the Tofu-Zero](docs/screens.png)
 
-If you bought a pre-assembled Tofu-Zero and just want to configure the keys and LEDs:
+### What it does
 
-1. **Install VIAL** from [https://get.vial.today/](https://get.vial.today/)
-2. Plug in your keyboard - it should be automatically detected by VIAL
-3. Use the VIAL interface to:
-   - Remap any key on any layer
-   - Configure LED lighting effects
-   - Adjust encoder behavior
-   - Set up macros
+- **The screen shows what every key does** on the current layer. It follows the changes you make in VIAL.
+- **The knob** changes the volume, zooms or scrolls, depending on the layer. The screen shows what it is doing.
+- **Press the knob** to go to the next layer. Layers without keys are skipped.
+- **Hold the knob** for half a second to open the settings.
+- **The lights** show the colour of the layer. Keys without a function stay dark, and a key flashes white when you press it.
+- After 30 seconds the screen shows an animation. After 5 minutes the screen and lights go off until you touch the keyboard.
 
-No firmware flashing required!
+### Layers
 
-### Flashing the Firmware
+| Layer | Keys | Knob |
+|---|---|---|
+| MEDIA | Previous, play, next / mute, screenshot, calculator / files, show desktop, lock | Volume |
+| EDIT | Undo, redo, find / cut, copy, paste / select all, save, screenshot | Zoom |
+| OBS | F13 to F21, for scenes and other OBS hotkeys | Volume |
+| MACRO | Macros M0 to M8, which you record in VIAL | Scroll |
 
-#### Prerequisites
+The shortcuts in EDIT, and screenshot, desktop and lock, detect Windows, macOS or Linux and send the right keys for it.
 
-1. **Install QMK MSYS** from [https://msys.qmk.fm/](https://msys.qmk.fm/)
-2. Follow the [QMK Setup Guide](https://qmk.fm/guide) for proper installation
+To use the OBS layer, open **Settings > Hotkeys** in OBS, click a scene and press a key on the Tofu-Zero.
 
-#### Compilation and Flashing
+### Settings
 
-1. Download the project files from the repository
-2. Navigate to the correct folder in your QMK/VIAL directory -
- In qmk msys Type :
+Turn the knob to choose, press to change, turn to adjust and press again to save. Any other key closes the menu.
+
+| Setting | What it changes |
+|---|---|
+| Lights | Light effect, or off. "Layers" gives each layer its own colour |
+| Colour, Bright, Speed | Look of the light effect |
+| Screen | Brightness of the screen |
+| Idle | Cat, disc, or keep showing the keys |
+| Sleep | When the screen and lights go off |
+| Update | Restarts the keyboard so that you can copy new firmware to it |
+
+### Changing the keys with VIAL
+
+1. Install VIAL from [https://get.vial.today/](https://get.vial.today/) and plug in the keyboard.
+2. Change keys, the knob, macros, tap dances and combos. The knob button is the separate key on the right.
+3. The Tofu-Zero's own keys, such as Copy, Knob and Menu, are in the **User** tab.
+4. If VIAL asks you to unlock the keyboard, hold the left and right keys of the middle row.
+
+The "Layers" light effect can only be chosen in the settings of the keyboard, because VIAL has a fixed list of effects.
+
+### Installing the firmware
+
+Installing a new version can reset your VIAL layout, so save it first with **File > Save current layout**.
+
+1. Download [firmware/tofuzero_vial.uf2](firmware/tofuzero_vial.uf2).
+2. Start the bootloader in one of these ways:
+   - Hold the knob and choose **Update** (from version 2.0).
+   - Hold the BOOT button on the RP2040 Zero while you plug it in.
+   - Hold the first key (top left) while you plug it in.
+3. A drive called RPI-RP2 appears. Copy the `.uf2` file to it, and the keyboard restarts.
+
+### Building it yourself
+
+1. Install [QMK MSYS](https://msys.qmk.fm/) and get [vial-qmk](https://github.com/vial-kb/vial-qmk) with its submodules.
+2. Copy the `tofuzero` folder to `vial-qmk/keyboards/`.
+3. In the `vial-qmk` folder, run:
+
 ```bash
-cd C:/Users/User/vial-qmk
+make tofuzero:vial
 ```
-3. Compile the firmware:
+
+The result is `tofuzero_vial.uf2` in the same folder.
+
+| To change | Edit |
+|---|---|
+| Default keys, layer names and layer colours | `tofuzero/keymaps/default/keymap.c` (the VIAL version uses the same file) |
+| Names of keys on the screen | `tofuzero/labels.c` |
+| Layout of the screen | `tofuzero/display.c` |
+| Knob, settings and shortcuts | `tofuzero/tofuzero.c` |
+
+### Your own animation
+
+You need [Python](https://www.python.org/) for this. It replaces the cat with your own GIF:
 
 ```bash
-qmk compile -kb tofuzero -km vial
+pip install pillow
+python tools/gif_to_animation.py my.gif cat
 ```
 
-4. Enter bootloader mode on your RP2040:
-   - Hold the BOOT button on the RP2040 
-   - While holding, plug it into your computer
-   - Keep holding for a moment after connecting
-   - The device should appear as a drive on your PC
-
-  You can calso enter BOOTLOADER mode in your tofuzero by holding the first key in the keyboard matrix while connecting into your PC  - if Bootmagic is activated 
-
-5. Copy the compiled file:
-   - Locate `minimini_vial.uf2` in your VIAL root folder (typically `C:\Users\User\vial-qmk`)
-   - Drag and drop it to the RP2040 drive
-
-**Done!** Your Tofu-Zero is now programmed.
-
-## Customizing the OLED Animation
-
-The firmware currently supports 7 frames for the OLED animation. You can customize the displayed GIF by changing the bit array for each frame.
-
-### Steps to Change the GIF
-
-1. **Prepare your image:**
-   - Use an image with mainly one color for best results
-   - Convert to 64x64 pixels using [ezgif.com](https://ezgif.com)
-   - Split the GIF into individual frames
-
-2. **Convert frames to code:**
-   - Go to [image2cpp](https://javl.github.io/image2cpp/)
-   -
-
-   - Upload each frame
-   - Settings:
-     - Black background
-     - Code output format: "Plain bytes"
-     - Draw mode: "Vertical"
-     - Color depth: 1 bit per pixel
-   - If the image appears incorrect after uploading, try changing the draw mode
-
-3. **Update the firmware:**
-   - Replace the bit arrays in the firmware code with the output from image2cpp
-   - Recompile and flash the updated firmware
-
-
-### Change Layer Names:
-1. Go to keymap.c
-2. <img width="570" height="726" alt="image" src="https://github.com/user-attachments/assets/3363179c-5e49-42fa-b2fb-a6ddd3578d21" />
-3. <img width="464" height="485" alt="image" src="https://github.com/user-attachments/assets/8ee5e213-76d5-4095-920c-0440a1421882" />
-4. <img width="559" height="477" alt="image" src="https://github.com/user-attachments/assets/a11b4d3a-6372-4346-badb-9abe815ebdbd" />
-5. change any name reference of layers.
-
-
-
-
-
-
+Then build the firmware again. Images with one main colour on a dark background work best. Add `--invert` for dark drawings on a light background, or use `disc` instead of `cat` to replace the disc.
 
 ## Electrical Schematic
 

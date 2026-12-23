@@ -121,8 +121,21 @@ uint8_t menu_selected(void) {
     return selected;
 }
 
+__attribute__((weak)) uint8_t menu_extra_count(void) {
+    return 0;
+}
+__attribute__((weak)) const char *menu_extra_name(uint8_t index) {
+    return "";
+}
+__attribute__((weak)) void menu_extra_open(uint8_t index) {}
+
 uint8_t menu_count(void) {
-    return ITEM_COUNT;
+    return menu_extra_count() + ITEM_COUNT;
+}
+
+// The selected setting, or a negative number for the extra lines above them
+static int8_t selected_item(void) {
+    return selected - menu_extra_count();
 }
 
 // Index in `effects`, or -1 when the lights are off or show another effect
@@ -135,6 +148,13 @@ static int8_t effect_index(void) {
 }
 
 void menu_get_line(uint8_t index, menu_line_t *line) {
+    if (index < menu_extra_count()) {
+        line->name = menu_extra_name(index);
+        snprintf(line->value, sizeof(line->value), ">");
+        return;
+    }
+    index -= menu_extra_count();
+
     line->name = item_names[index];
     switch (index) {
         case ITEM_LIGHTS: {
@@ -170,7 +190,7 @@ void menu_get_line(uint8_t index, menu_line_t *line) {
             }
             break;
         case ITEM_UPDATE:
-            snprintf(line->value, sizeof(line->value), state == MENU_EDIT && selected == index ? "Press: yes" : ">");
+            snprintf(line->value, sizeof(line->value), state == MENU_EDIT && selected_item() == index ? "Press: yes" : ">");
             break;
         case ITEM_EXIT:
             snprintf(line->value, sizeof(line->value), "<");
@@ -205,7 +225,7 @@ static void menu_change(int8_t direction) {
     const uint8_t sat = rgb_matrix_get_sat();
     const uint8_t val = rgb_matrix_get_val();
 
-    switch (selected) {
+    switch (selected_item()) {
         case ITEM_LIGHTS: {
             // Position 0 is off, followed by the effects
             const uint8_t count = ARRAY_SIZE(effects) + 1;
@@ -248,17 +268,20 @@ static void menu_turn(int8_t direction) {
     if (state == MENU_EDIT) {
         menu_change(direction);
     } else {
-        selected = (selected + ITEM_COUNT + direction) % ITEM_COUNT;
+        selected = (selected + menu_count() + direction) % menu_count();
     }
 }
 
 static void menu_press(void) {
     menu_time = timer_read32();
-    if (selected == ITEM_EXIT) {
+    if (selected < menu_extra_count()) {
+        menu_close();
+        menu_extra_open(selected);
+    } else if (selected_item() == ITEM_EXIT) {
         menu_close();
     } else if (state == MENU_BROWSE) {
         state = MENU_EDIT;
-    } else if (selected == ITEM_UPDATE) {
+    } else if (selected_item() == ITEM_UPDATE) {
         menu_close();
         reset_keyboard();
     } else {

@@ -148,6 +148,10 @@ The result is `tofuzero_vial.uf2` in the same folder.
 | Layout of the screen | `tofuzero/display.c` |
 | Knob, settings and shortcuts | `tofuzero/tofuzero.c` |
 
+### Test version with a pet and games
+
+There is a test version with a virtual pet, Snake and a memory game. See [tofuzero/keymaps/pet_test](tofuzero/keymaps/pet_test/README.md).
+
 ### Your own animation
 
 You need [Python](https://www.python.org/) for this. It replaces the cat with your own GIF:

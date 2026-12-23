@@ -24,6 +24,7 @@ enum tofuzero_keycodes {
     TZ_SHOT,
     TZ_DESKTOP,
     TZ_LOCK,
+    TZ_KEYMAP_RANGE, // first keycode that a keymap can use for itself
 };
 
 // Name and light colour of each layer, defined in keymap.c
@@ -49,6 +50,11 @@ menu_state_t menu_state(void);
 uint8_t      menu_selected(void);
 uint8_t      menu_count(void);
 void         menu_get_line(uint8_t index, menu_line_t *line);
+
+// Optional, for keymaps: extra lines at the top of the menu
+uint8_t     menu_extra_count(void);
+const char *menu_extra_name(uint8_t index);
+void        menu_extra_open(uint8_t index);
 
 typedef enum { IDLE_CAT, IDLE_DISC, IDLE_KEYS, IDLE_COUNT } idle_screen_t;
 idle_screen_t tofuzero_idle_screen(void);

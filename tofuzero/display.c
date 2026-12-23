@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Everything that is drawn on the 128x64 OLED.
+#include "display.h"
 #include "tofuzero.h"
 
 #include <string.h>
@@ -8,13 +9,8 @@
 #include "animations/cat.h"
 #include "animations/disc.h"
 
-#define SCREEN_W 128
-#define SCREEN_H 64
 #define CHAR_W 6
-#define CHAR_H 7
 
-#define SPLASH_MS 1500
-#define IDLE_AFTER_MS 30000
 #define KNOB_NOTE_MS 900
 #define CAT_FRAME_MS 333
 #define DISC_FRAME_MS 120
@@ -26,7 +22,7 @@ static uint32_t knob_time    = 0;
 
 // ---- Drawing ----
 
-static void draw_pixel(int16_t x, int16_t y, bool on) {
+void draw_pixel(int16_t x, int16_t y, bool on) {
     if (x < 0 || x >= SCREEN_W || y < 0 || y >= SCREEN_H) return;
     const uint8_t mask = 1 << (y % 8);
     if (on) {
@@ -36,14 +32,14 @@ static void draw_pixel(int16_t x, int16_t y, bool on) {
     }
 }
 
-static void draw_fill(int16_t x, int16_t y, int16_t w, int16_t h) {
+void draw_fill(int16_t x, int16_t y, int16_t w, int16_t h) {
     for (int16_t i = x; i < x + w; i++) {
         for (int16_t j = y; j < y + h; j++) draw_pixel(i, j, true);
     }
 }
 
 // Rectangle with rounded corners
-static void draw_box(int16_t x, int16_t y, int16_t w, int16_t h, bool filled) {
+void draw_box(int16_t x, int16_t y, int16_t w, int16_t h, bool filled) {
     if (filled) {
         draw_fill(x + 1, y, w - 2, h);
         draw_fill(x, y + 1, 1, h - 2);
@@ -56,11 +52,11 @@ static void draw_box(int16_t x, int16_t y, int16_t w, int16_t h, bool filled) {
     }
 }
 
-static int16_t text_width(const char *text, uint8_t scale) {
+int16_t text_width(const char *text, uint8_t scale) {
     return strlen(text) * CHAR_W * scale - scale; // no gap after the last letter
 }
 
-static void draw_text(int16_t x, int16_t y, const char *text, uint8_t scale, bool on) {
+void draw_text(int16_t x, int16_t y, const char *text, uint8_t scale, bool on) {
     for (; *text; text++, x += CHAR_W * scale) {
         for (uint8_t col = 0; col < CHAR_W; col++) {
             const uint8_t bits = pgm_read_byte(&font[(uint8_t)*text * CHAR_W + col]);
@@ -74,17 +70,29 @@ static void draw_text(int16_t x, int16_t y, const char *text, uint8_t scale, boo
     }
 }
 
-static void draw_text_centered(int16_t x, int16_t w, int16_t y, const char *text, uint8_t scale, bool on) {
+void draw_text_centered(int16_t x, int16_t w, int16_t y, const char *text, uint8_t scale, bool on) {
     draw_text(x + (w - text_width(text, scale)) / 2, y, text, scale, on);
 }
 
+void draw_sprite(int16_t x, int16_t y, const sprite_t *sprite, bool on) {
+    for (uint8_t row = 0; row < sprite->height; row++) {
+        for (uint8_t col = 0; col < sprite->width; col++) {
+            const uint8_t bits = pgm_read_byte(&sprite->data[row / 8 * sprite->width + col]);
+            if (bits & (1 << (row % 8))) draw_pixel(x + col, y + row, on);
+        }
+    }
+}
+
 // Uses large letters when the text fits in `w`
-static void draw_title(int16_t x, int16_t w, int16_t y, const char *text) {
+void draw_title(int16_t x, int16_t w, int16_t y, const char *text) {
     const uint8_t scale = text_width(text, 2) <= w ? 2 : 1;
     draw_text_centered(x, w, scale == 2 ? y : y + 4, text, scale, true);
 }
 
 // ---- Screens ----
+
+// A keymap can add something between the layer name and the dots
+__attribute__((weak)) void draw_header_extra(void) {}
 
 static void draw_layer_dots(int16_t right, int16_t y) {
     const uint8_t layer = tofuzero_current_layer();
@@ -109,6 +117,7 @@ static void draw_keys(void) {
     } else {
         draw_text(1, 1, tofuzero_layers[tofuzero_current_layer()].name, 1, true);
         draw_layer_dots(SCREEN_W, 2);
+        draw_header_extra();
         draw_fill(0, 10, SCREEN_W, 1);
     }
 
@@ -183,7 +192,11 @@ static void draw_splash(void) {
     draw_title(64, 62, 34, "ZERO");
 }
 
-static void show_screen(void) {
+void clear_screen(void) {
+    memset(screen, 0, sizeof(screen));
+}
+
+void show_screen(void) {
     oled_set_cursor(0, 0);
     oled_write_raw((const char *)screen, sizeof(screen));
 }
@@ -194,14 +207,15 @@ void display_knob_turned(uint16_t keycode) {
 }
 
 bool oled_task_kb(void) {
-    if (!oled_task_user()) return false;
     if (tofuzero_is_asleep()) {
         if (is_oled_on()) oled_off();
         return false;
     }
     if (!is_oled_on()) oled_on();
+    // A keymap can draw its own screen instead
+    if (menu_state() == MENU_CLOSED && timer_read32() >= SPLASH_MS && !oled_task_user()) return false;
 
-    memset(screen, 0, sizeof(screen));
+    clear_screen();
     if (menu_state() != MENU_CLOSED) {
         draw_menu();
     } else if (timer_read32() < SPLASH_MS) {
@@ -219,7 +233,7 @@ bool oled_task_kb(void) {
 bool shutdown_kb(bool jump_to_bootloader) {
     if (!shutdown_user(jump_to_bootloader)) return false;
     if (jump_to_bootloader) {
-        memset(screen, 0, sizeof(screen));
+        clear_screen();
         draw_title(0, SCREEN_W, 8, "UPDATE");
         draw_text_centered(0, SCREEN_W, 34, "Copy the .uf2 file", 1, true);
         draw_text_centered(0, SCREEN_W, 46, "to the RPI-RP2 drive", 1, true);

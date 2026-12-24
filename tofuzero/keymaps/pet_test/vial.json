@@ -107,6 +107,11 @@
             "name": "TZ_MEMORY",
             "title": "Play the light memory game",
             "shortName": "Mem\nory"
+        },
+        {
+            "name": "TZ_GAMES",
+            "title": "Choose a game",
+            "shortName": "Games"
         }
     ],
     "layouts": {

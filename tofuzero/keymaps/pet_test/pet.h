@@ -60,7 +60,7 @@ void        pet_set_name(const char *name);
 const char *pet_news(void);
 
 // Rewards a finished game and saves the score if it is a new record
-enum { GAME_SNAKE, GAME_MEMORY, GAME_COUNT };
+enum { GAME_SNAKE, GAME_MEMORY, GAME_SNACKS, GAME_CLOUDS, GAME_RUN, GAME_MICE, GAME_COUNT };
 void     pet_game_over(uint8_t game, uint16_t score);
 uint16_t pet_best_score(uint8_t game);
 

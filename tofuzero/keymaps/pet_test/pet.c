@@ -35,8 +35,10 @@
 #define GAP_S 60 // a longer pause means that the computer was asleep
 
 #define NEWS_MS 4000
-#define SAVE_MAGIC 0x5B
-#define SAVE_MAGIC_V1 0x5A
+#define SAVE_MAGIC 0x5C
+#define SAVE_MAGIC_V1 0x5A // two games, no name
+#define SAVE_MAGIC_V2 0x5B // two games
+#define FIRST_GAMES 2      // their scores were there from the start
 
 // It grows when it has these points. A key press is 1 point, care gives more.
 static const uint16_t stage_points[STAGE_COUNT] = {0, 10, 150, 500, 2500};
@@ -48,12 +50,12 @@ typedef struct {
     // These are the same as in the first test version
     uint32_t points;
     uint16_t needs[NEED_COUNT];
-    uint16_t best[GAME_COUNT];
+    uint16_t best[FIRST_GAMES];
     uint16_t poop_timer;
     uint8_t  poops;
     uint8_t  stage;
     uint8_t  magic;
-    // New
+    // Since the second version
     uint8_t  trait;
     uint8_t  doses; // medicine that it still needs, 0 when healthy
     uint8_t  gifts;
@@ -61,9 +63,12 @@ typedef struct {
     uint16_t trust;
     uint8_t  bowl;
     char     name[NAME_LENGTH + 1];
+    // Since the third version
+    uint16_t more_best[GAME_COUNT - FIRST_GAMES];
 } save_t;
 
 _Static_assert(offsetof(save_t, magic) == 20, "must stay in place to read older saves");
+_Static_assert(offsetof(save_t, more_best) == 40, "must stay in place to read older saves");
 _Static_assert(sizeof(save_t) <= EECONFIG_USER_DATA_SIZE, "EECONFIG_USER_DATA_SIZE is too small");
 
 static save_t   pet;
@@ -112,6 +117,7 @@ static void set_new_fields(void) {
     pet.trust   = 0;
     pet.bowl    = 50;
     memset(pet.name, 0, sizeof(pet.name));
+    memset(pet.more_best, 0, sizeof(pet.more_best));
 }
 
 void pet_load(void) {
@@ -122,6 +128,11 @@ void pet_load(void) {
         if (pet.stage >= STAGE_YOUNG) pet.stage++;
         pet.trust = TRUST_PER_HEART;
         changed   = true;
+    }
+    if (pet.magic == SAVE_MAGIC_V2) {
+        pet.magic = SAVE_MAGIC;
+        memset(pet.more_best, 0, sizeof(pet.more_best));
+        changed = true;
     }
     if (!save_is_valid()) {
         memset(&pet, 0, sizeof(pet));
@@ -385,15 +396,19 @@ void pet_blinked_back(void) {
     pet_save();
 }
 
+static uint16_t *best_score(uint8_t game) {
+    return game < FIRST_GAMES ? &pet.best[game] : &pet.more_best[game - FIRST_GAMES];
+}
+
 void pet_game_over(uint8_t game, uint16_t score) {
-    if (score > pet.best[game]) pet.best[game] = score;
+    if (score > *best_score(game)) *best_score(game) = score;
     if (pet.stage != STAGE_BOX) add(NEED_FUN, MIN(score, 30) * PERCENT);
     earn(MIN(score, 30));
     pet_save();
 }
 
 uint16_t pet_best_score(uint8_t game) {
-    return pet.best[game];
+    return *best_score(game);
 }
 
 // ---- Used by the cat ----

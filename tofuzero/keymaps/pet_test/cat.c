@@ -317,7 +317,7 @@ int16_t cat_reach(void) {
     return 8 + size() * 5;
 }
 
-void cat_draw_playing(play_pose_t play, int16_t middle, int16_t height, bool flip, uint32_t time) {
+static pose_t playing_pose(play_pose_t play, uint32_t time) {
     pose_t pose = POSE_SIT_0;
     switch (play) {
         case PLAY_STAND:
@@ -339,5 +339,13 @@ void cat_draw_playing(play_pose_t play, int16_t middle, int16_t height, bool fli
             pose = POSE_GROOM_0 + time / 180 % 3;
             break;
     }
-    draw_pose(&cat_poses[size()][pose], middle, height, flip);
+    return pose;
+}
+
+void cat_draw_playing(play_pose_t play, int16_t middle, int16_t height, bool flip, uint32_t time) {
+    draw_pose(&cat_poses[size()][playing_pose(play, time)], middle, height, flip);
+}
+
+void cat_draw_small(play_pose_t play, int16_t middle, int16_t height, uint32_t time) {
+    draw_pose(&cat_poses[0][playing_pose(play, time)], middle, height, false);
 }

@@ -8,7 +8,9 @@
 #define HOLD_MS 500
 #define CLOSE_AFTER_MS 60000
 
-static const app_t *const apps[] = {&pet_app, &snake_app, &memory_app};
+// In the settings menu, and in the order of the keycodes
+static const app_t *const menu_apps[] = {&pet_app, &games_app};
+static const app_t *const key_apps[]  = {&pet_app, &snake_app, &memory_app, &games_app};
 
 static const app_t *current = NULL;
 static uint32_t     used_at;
@@ -47,15 +49,15 @@ void app_keep_open(void) {
 
 // The apps are the first lines of the settings menu
 uint8_t menu_extra_count(void) {
-    return ARRAY_SIZE(apps);
+    return ARRAY_SIZE(menu_apps);
 }
 
 const char *menu_extra_name(uint8_t index) {
-    return apps[index]->name;
+    return menu_apps[index]->name;
 }
 
 void menu_extra_open(uint8_t index) {
-    app_open(apps[index]);
+    app_open(menu_apps[index]);
 }
 
 // ---- Input ----
@@ -100,8 +102,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     if (pressed) {
         switch (keycode) {
-            case TZ_PET ... TZ_MEMORY:
-                app_open(apps[keycode - TZ_PET]);
+            case TZ_PET ... TZ_GAMES:
+                app_open(key_apps[keycode - TZ_PET]);
                 return false;
         }
     }

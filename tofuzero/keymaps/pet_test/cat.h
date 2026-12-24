@@ -25,3 +25,6 @@ int16_t cat_head_y(void);
 typedef enum { PLAY_STAND, PLAY_WALK, PLAY_CROUCH, PLAY_LEAP, PLAY_LAND, PLAY_BORED } play_pose_t;
 void    cat_draw_playing(play_pose_t pose, int16_t x, int16_t height, bool left, uint32_t time);
 int16_t cat_reach(void); // from its middle to its paws
+
+// The same, but always the size of a kitten
+void cat_draw_small(play_pose_t pose, int16_t x, int16_t height, uint32_t time);

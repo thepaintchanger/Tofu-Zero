@@ -223,15 +223,15 @@ static void draw_about(void) {
 
 // ---- The app ----
 
-enum { DO_FEED, DO_CUDDLE, DO_PLAY, DO_WASH, DO_VET, DO_SNAKE, DO_MEMORY, DO_ABOUT, DO_EXIT, DO_COUNT };
+enum { DO_FEED, DO_CUDDLE, DO_PLAY, DO_WASH, DO_VET, DO_GAMES, DO_ABOUT, DO_EXIT, DO_COUNT };
 
 static const struct {
     const sprite_t *icon;
     const char     *name;
 } actions[DO_COUNT] = {
     [DO_FEED] = {&icon_feed, "Feed"},       [DO_CUDDLE] = {&icon_cuddle, "Pet"}, [DO_PLAY] = {&icon_play, "Play"},
-    [DO_WASH] = {&icon_wash, "Clean"},      [DO_VET] = {&icon_vet, "Vet"},       [DO_SNAKE] = {&icon_snake, "Snake"},
-    [DO_MEMORY] = {&icon_memory, "Memory"}, [DO_ABOUT] = {&icon_stats, "About"}, [DO_EXIT] = {&icon_exit, "Exit"},
+    [DO_WASH] = {&icon_wash, "Clean"},      [DO_VET] = {&icon_vet, "Vet"},       [DO_GAMES] = {&icon_games, "Games"},
+    [DO_ABOUT] = {&icon_stats, "About"}, [DO_EXIT] = {&icon_exit, "Exit"},
 };
 
 static uint8_t     chosen;
@@ -300,11 +300,8 @@ static void do_chosen(void) {
         case DO_VET:
             say_result(pet_give_medicine(), "Good!", "Fine!");
             break;
-        case DO_SNAKE:
-            app_open(&snake_app);
-            break;
-        case DO_MEMORY:
-            app_open(&memory_app);
+        case DO_GAMES:
+            app_open(&games_app);
             break;
         case DO_ABOUT:
             about = ABOUT_NEEDS + 1;
@@ -360,7 +357,7 @@ static void pet_draw(void) {
         return;
     }
     for (uint8_t i = 0; i < DO_COUNT; i++) {
-        const int16_t x = i * 10;
+        const int16_t x = i * 11;
         if (i == chosen) draw_fill(x, 0, 10, 10);
         draw_sprite(x, 1, actions[i].icon, i != chosen);
     }

@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "app.h"
+#include "arcade.h"
 #include "pet.h"
 #include "sprites.h"
 
@@ -161,32 +162,19 @@ static void draw_cell(uint16_t cell, uint8_t size) {
     draw_fill(LEFT + cell % COLS * CELL, TOP + cell / COLS * CELL, size, size);
 }
 
-static void draw_message(const char *title, const char *line) {
-    // Black box with a border, so the text stays readable
-    for (uint8_t y = 20; y < 56; y++) {
-        for (uint8_t x = 9; x < 119; x++) draw_pixel(x, y, false);
-    }
-    draw_box(10, 21, 108, 34, false);
-    draw_text_centered(10, 108, 27, title, 1, true);
-    draw_text_centered(10, 108, 41, line, 1, true);
-}
-
 static void snake_draw(void) {
     char text[22];
-    snprintf(text, sizeof(text), "SNAKE %u", score);
-    draw_text(1, 1, text, 1, true);
-    snprintf(text, sizeof(text), "Best %u", pet_best_score(GAME_SNAKE));
-    draw_text(SCREEN_W - 1 - text_width(text, 1), 1, text, 1, true);
+    arcade_header("SNAKE", score, GAME_SNAKE);
 
     draw_box(0, TOP - 2, COLS * CELL + 4, ROWS * CELL + 3, false);
     draw_sprite(LEFT + food % COLS * CELL, TOP + food / COLS * CELL, &apple, true);
     for (uint16_t i = 0; i < length; i++) draw_cell(cell_at(i), i == 0 ? 4 : 3);
 
-    if (state == READY) draw_message("Turn to steer", "Press to start");
-    if (state == PAUSED) draw_message("Paused", "Press to go on");
+    if (state == READY) arcade_message("Turn to steer", "Press to start");
+    if (state == PAUSED) arcade_message("Paused", "Press to go on");
     if (state == OVER) {
         snprintf(text, sizeof(text), new_record ? "New best: %u!" : "Score: %u", score);
-        draw_message(text, "Press to retry");
+        arcade_message(text, "Press to retry");
     }
 }
 

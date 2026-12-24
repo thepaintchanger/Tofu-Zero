@@ -150,7 +150,7 @@ The result is `tofuzero_vial.uf2` in the same folder.
 
 ### Test version with a pet and games
 
-There is a test version with a virtual pet, Snake and a memory game. See [tofuzero/keymaps/pet_test](tofuzero/keymaps/pet_test/README.md).
+There is a test version with a virtual pet and six small games. See [tofuzero/keymaps/pet_test](tofuzero/keymaps/pet_test/README.md).
 
 ### Your own animation
 

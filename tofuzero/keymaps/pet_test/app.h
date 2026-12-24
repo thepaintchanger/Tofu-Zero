@@ -9,6 +9,7 @@ enum app_keycodes {
     TZ_PET = TZ_KEYMAP_RANGE,
     TZ_SNAKE,
     TZ_MEMORY,
+    TZ_GAMES,
 };
 
 typedef struct {
@@ -25,8 +26,13 @@ typedef struct {
 } app_t;
 
 extern const app_t pet_app;
+extern const app_t games_app; // to choose a game
 extern const app_t snake_app;
 extern const app_t memory_app;
+extern const app_t snacks_app;
+extern const app_t clouds_app;
+extern const app_t run_app;
+extern const app_t mice_app;
 
 void app_open(const app_t *app);
 void app_close(void);

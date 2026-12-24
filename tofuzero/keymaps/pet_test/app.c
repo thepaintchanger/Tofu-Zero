@@ -2,6 +2,7 @@
 // Fits the pet and the games into the normal firmware.
 #include "app.h"
 
+#include "cat.h"
 #include "pet.h"
 
 #define HOLD_MS 500
@@ -115,6 +116,7 @@ void keyboard_post_init_user(void) {
 
 void housekeeping_task_user(void) {
     pet_tick();
+    cat_tick();
     if (!current) return;
 
     if (knob_down && timer_elapsed32(knob_down_at) >= HOLD_MS) {
@@ -146,15 +148,19 @@ bool oled_task_user(void) {
 }
 
 void draw_header_extra(void) {
-    pet_draw_header(76, 1);
+    pet_draw_header();
+}
+
+void light_key_level(uint8_t row, uint8_t col, uint8_t hue, uint8_t sat, uint8_t level) {
+    const uint8_t led = g_led_config.matrix_co[row][col];
+    if (led == NO_LED) return;
+    const hsv_t hsv = {hue, sat, (uint16_t)MAX(rgb_matrix_get_val(), 40) * level / 255};
+    const rgb_t rgb = hsv_to_rgb(hsv);
+    rgb_matrix_set_color(led, rgb.r, rgb.g, rgb.b);
 }
 
 void light_key(uint8_t row, uint8_t col, uint8_t hue, uint8_t sat, bool on) {
-    const uint8_t led = g_led_config.matrix_co[row][col];
-    if (led == NO_LED) return;
-    const hsv_t hsv = {hue, sat, on ? MAX(rgb_matrix_get_val(), 40) : 0};
-    const rgb_t rgb = hsv_to_rgb(hsv);
-    rgb_matrix_set_color(led, rgb.r, rgb.g, rgb.b);
+    light_key_level(row, col, hue, sat, on ? 255 : 0);
 }
 
 bool rgb_matrix_indicators_user(void) {

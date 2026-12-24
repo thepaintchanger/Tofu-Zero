@@ -1,3 +1,4 @@
 include $(KEYBOARD_PATH_1)/keymaps/vial/rules.mk
 
-SRC += app.c pet.c pet_screen.c snake.c memory.c
+SRC += app.c snake.c memory.c
+SRC += pet.c cat.c pet_screen.c pet_touch.c pet_name.c

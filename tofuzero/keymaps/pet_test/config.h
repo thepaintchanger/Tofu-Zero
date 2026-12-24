@@ -9,4 +9,6 @@
 #define VIAL_UNLOCK_COMBO_COLS {0, 2}
 
 // Saved pet and high scores, see pet.h
-#define EECONFIG_USER_DATA_SIZE 32
+#define EECONFIG_USER_DATA_SIZE 64
+// Unchanged since the first test version, so that its pets are kept
+#define EECONFIG_USER_DATA_VERSION 32

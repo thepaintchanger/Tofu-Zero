@@ -36,3 +36,4 @@ uint8_t random_below(uint8_t limit);
 
 // Light of one key, bright enough to see even when the lights are set low
 void light_key(uint8_t row, uint8_t col, uint8_t hue, uint8_t sat, bool on);
+void light_key_level(uint8_t row, uint8_t col, uint8_t hue, uint8_t sat, uint8_t level);

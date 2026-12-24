@@ -1,12 +1,99 @@
 {
-    "name": "tofuzero",
+    "name": "Tofu Zero",
     "vendorId": "0xFEED",
     "productId": "0x0001",
     "lighting": "vialrgb",
     "matrix": {
-        "rows": 3,
+        "rows": 4,
         "cols": 3
     },
+    "customKeycodes": [
+        {
+            "name": "TZ_KNOB",
+            "title": "Tap: next layer. Hold: settings menu",
+            "shortName": "Knob"
+        },
+        {
+            "name": "TZ_NEXT",
+            "title": "Go to the next layer",
+            "shortName": "Next\nlayer"
+        },
+        {
+            "name": "TZ_PREV",
+            "title": "Go to the previous layer",
+            "shortName": "Prev\nlayer"
+        },
+        {
+            "name": "TZ_MENU",
+            "title": "Open the settings menu",
+            "shortName": "Menu"
+        },
+        {
+            "name": "TZ_UNDO",
+            "title": "Undo (Windows, macOS and Linux)",
+            "shortName": "Undo"
+        },
+        {
+            "name": "TZ_REDO",
+            "title": "Redo (Windows, macOS and Linux)",
+            "shortName": "Redo"
+        },
+        {
+            "name": "TZ_CUT",
+            "title": "Cut (Windows, macOS and Linux)",
+            "shortName": "Cut"
+        },
+        {
+            "name": "TZ_COPY",
+            "title": "Copy (Windows, macOS and Linux)",
+            "shortName": "Copy"
+        },
+        {
+            "name": "TZ_PASTE",
+            "title": "Paste (Windows, macOS and Linux)",
+            "shortName": "Paste"
+        },
+        {
+            "name": "TZ_ALL",
+            "title": "Select all (Windows, macOS and Linux)",
+            "shortName": "Select\nall"
+        },
+        {
+            "name": "TZ_SAVE",
+            "title": "Save (Windows, macOS and Linux)",
+            "shortName": "Save"
+        },
+        {
+            "name": "TZ_FIND",
+            "title": "Find (Windows, macOS and Linux)",
+            "shortName": "Find"
+        },
+        {
+            "name": "TZ_ZOOMIN",
+            "title": "Zoom in (Windows, macOS and Linux)",
+            "shortName": "Zoom\nin"
+        },
+        {
+            "name": "TZ_ZOOMOUT",
+            "title": "Zoom out (Windows, macOS and Linux)",
+            "shortName": "Zoom\nout"
+        },
+        {
+            "name": "TZ_SHOT",
+            "title": "Take a screenshot of an area (Windows, macOS and Linux)",
+            "shortName": "Screen\nshot"
+        },
+        {
+            "name": "TZ_DESKTOP",
+            "title": "Show the desktop (Windows, macOS and Linux)",
+            "shortName": "Desk\ntop"
+        },
+        {
+            "name": "TZ_LOCK",
+            "title": "Lock the computer (Windows, macOS and Linux)",
+            "shortName": "Lock"
+        }
+    ],
     "layouts": {
         "keymap": [
             [
@@ -23,7 +110,11 @@
                 },
                 "0,0",
                 "0,1",
-                "0,2"
+                "0,2",
+                {
+                    "x": 1
+                },
+                "3,0"
             ],
             [
                 "1,0",
